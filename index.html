@@ -198,13 +198,24 @@ main{padding:28px 35px 140px;min-width:0}
 }
 .heart.liked{color:#f0abfc}
 
-/* Pemutar tersembunyi — tidak menampilkan video/logo apa pun */
-#ytPlayer{
+/* Mini Video Player Mengambang */
+.yt-mini-box{
   position:fixed;
-  width:1px;height:1px;
+  bottom:105px;
+  right:20px;
+  width:240px;
+  height:135px;
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 12px 35px rgba(0,0,0,.6);
+  background:#0f0d1a;
+  z-index:11;
+  transition:opacity .3s;
+}
+.yt-mini-box.hidden{
   opacity:0;
   pointer-events:none;
-  left:-9999px;
 }
 
 .player{
@@ -269,6 +280,7 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
   .player{left:10px;right:10px;bottom:10px;grid-template-columns:1fr 1fr}
   .volume{display:none}
   .hero-art{right:10px;font-size:80px;opacity:.4}
+  .yt-mini-box{width:200px;height:112px;bottom:95px;right:10px}
 }
 </style>
 </head>
@@ -281,7 +293,7 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
     <div class="nav" onclick="setActiveNav(this); searchPreset('Lagu Pop Indonesia Terbaru')"> <span class="nav-icon">◈</span><span>Indo Hits</span></div>
     <div class="nav" onclick="setActiveNav(this); showFavorites()"> <span class="nav-icon">♡</span><span>Favorites</span></div>
     <div class="nav" onclick="setActiveNav(this); searchPreset('Lofi Chill Beats')"> <span class="nav-icon">♫</span><span>Mood & Chill</span></div>
-    <div class="sidebar-bottom">Auralis Music Experience<br>Curated for your mood</div>
+    <div class="sidebar-bottom">Auralis Music Experience<br>Powered by YouTube API</div>
   </aside>
 
   <main>
@@ -304,7 +316,7 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
 
     <div class="section-head">
       <h2 id="sectionTitle">Trending Music Indonesia</h2>
-      <span id="status">Auralis Catalog</span>
+      <span id="status">YouTube Music Catalog</span>
     </div>
 
     <div class="cards" id="results">
@@ -313,7 +325,10 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
   </main>
 </div>
 
-<div id="ytPlayer"></div>
+<!-- Kotak Mini-Player YouTube -->
+<div class="yt-mini-box hidden" id="ytBox">
+  <div id="ytPlayer"></div>
+</div>
 
 <div class="player glass">
   <div class="now-playing">
@@ -339,6 +354,7 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
   </div>
 
   <div class="volume">
+    <button class="control" onclick="toggleMiniVideo()" title="Sembunyikan/Tampilkan Video" style="font-size:14px;color:var(--muted)">📺</button>
     <span>🔊</span>
     <input type="range" min="0" max="100" value="75" oninput="setVolume(this.value)">
   </div>
@@ -347,7 +363,7 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
 <script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
-const BACKEND = "http://localhost:3000";
+const YT_API_KEY = "AIzaSyA-m7kHasHIiToWTnmA3llG6oE_R12JTJU";
 
 let ytPlayer = null;
 let isPlayerReady = false;
@@ -355,7 +371,7 @@ let progressTimer = null;
 
 let tracks = [];
 let current = -1;
-let favorites = JSON.parse(localStorage.getItem("auralisFavorites") || "[]");
+let favorites = JSON.parse(localStorage.getItem("auralisFavoritesYT") || "[]");
 
 function setActiveNav(el){
   document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
@@ -377,8 +393,8 @@ function timeFormat(sec){
 
 function onYouTubeIframeAPIReady() {
   ytPlayer = new YT.Player('ytPlayer', {
-    height: '1',
-    width: '1',
+    height: '100%',
+    width: '100%',
     playerVars: {
       'autoplay': 0,
       'controls': 0,
@@ -441,16 +457,25 @@ function renderSongs(list){
   `).join("");
 }
 
-async function fetchFromBackend(path, sectionTitle, statusText) {
+async function fetchYouTube(url, sectionTitle, statusText) {
   document.getElementById("sectionTitle").textContent = sectionTitle;
   document.getElementById("results").innerHTML = '<div class="message">Memuat lagu...</div>';
 
   try {
-    const res = await fetch(`${BACKEND}${path}`);
+    const res = await fetch(url);
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
+    if (data.error) throw new Error(data.error.message);
 
-    tracks = data.results || [];
+    tracks = (data.items || []).map(item => {
+      const videoId = typeof item.id === "string" ? item.id : item.id.videoId;
+      return {
+        id: videoId,
+        title: item.snippet.title,
+        artist: item.snippet.channelTitle.replace(" - Topic", ""),
+        cover: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url
+      };
+    }).filter(t => t.id);
+
     renderSongs(tracks);
     document.getElementById("status").textContent = statusText;
   } catch (e) {
@@ -459,7 +484,8 @@ async function fetchFromBackend(path, sectionTitle, statusText) {
 }
 
 function loadTrending() {
-  fetchFromBackend('/api/trending', "Trending Music Indonesia", "Auralis Charts");
+  const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&regionCode=ID&videoCategoryId=10&maxResults=24&key=${YT_API_KEY}`;
+  fetchYouTube(url, "Trending Music Indonesia", "Top Charts ID");
 }
 
 function searchMusic() {
@@ -469,7 +495,8 @@ function searchMusic() {
 }
 
 function searchPreset(query) {
-  fetchFromBackend(`/api/search?q=${encodeURIComponent(query)}`, `Hasil: ${query}`, "Auralis Catalog");
+  const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=24&q=${encodeURIComponent(query)}&key=${YT_API_KEY}`;
+  fetchYouTube(url, `Hasil: ${query}`, "YouTube Music");
 }
 
 function showFavorites() {
@@ -496,6 +523,7 @@ function playTrack(i) {
   document.getElementById("playerTitle").innerHTML = esc(t.title);
   document.getElementById("playerArtist").innerHTML = esc(t.artist);
   document.getElementById("playerCover").src = t.cover;
+  document.getElementById("ytBox").classList.remove("hidden");
 
   const isLiked = favorites.some(f => f.id === t.id);
   document.getElementById("likeBtn").classList.toggle("liked", isLiked);
@@ -536,6 +564,10 @@ function setVolume(val) {
   if (isPlayerReady) ytPlayer.setVolume(val);
 }
 
+function toggleMiniVideo() {
+  document.getElementById("ytBox").classList.toggle("hidden");
+}
+
 function toggleFavorite() {
   if (current < 0 || !tracks[current]) return;
   const t = tracks[current];
@@ -547,7 +579,7 @@ function toggleFavorite() {
     favorites.push(t);
   }
 
-  localStorage.setItem("auralisFavorites", JSON.stringify(favorites));
+  localStorage.setItem("auralisFavoritesYT", JSON.stringify(favorites));
   const nowLiked = !exists;
   document.getElementById("likeBtn").textContent = nowLiked ? "♥" : "♡";
   document.getElementById("likeBtn").classList.toggle("liked", nowLiked);
