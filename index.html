@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auralis — Music for your soul</title>
+<meta name="theme-color" content="#080914">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #080914;
+  --glass: rgba(255,255,255,.075);
+  --border: rgba(255,255,255,.12);
+  --text: #f7f6ff;
+  --muted: #a4a5c2;
+  --accent: #b6a4ff;
+  --purple: #8b6dff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, #292052 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 90%, #18254b 0%, transparent 40%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+  padding-bottom: 120px;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  border: none;
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: inset 0 1px rgba(255,255,255,.06),
+              0 15px 45px rgba(0,0,0,.12);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 230px minmax(0,1fr);
+  gap: 20px;
+  max-width: 1600px;
+  margin: auto;
+}
+
+.sidebar {
+  border-radius: 28px;
+  padding: 28px 18px;
+  min-height: calc(100vh - 40px);
+  position: sticky;
+  top: 20px;
+  height: calc(100vh - 40px);
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo span {
+  color: var(--accent);
+  font-size: 35px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav button {
+  background: transparent;
+  text-align: left;
+  padding: 15px;
+  border-radius: 16px;
+  color: var(--muted);
+  transition: .25s;
+}
+
+.nav button:hover,
+.nav button.active {
+  background: rgba(190,175,255,.19);
+  color: white;
+}
+
+.premium {
+  margin-top: 40px;
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(145deg,rgba(164,140,255,.25),rgba(255,255,255,.04));
+}
+
+.premium h3 {
+  margin-bottom: 10px;
+}
+
+.premium p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.main {
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.search {
+  border-radius: 40px;
+  padding: 14px 20px;
+  width: min(500px,100%);
+  display: flex;
+  gap: 12px;
+}
+
+.search input {
+  background: transparent;
+  outline: none;
+  border: none;
+  color: white;
+  width: 100%;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#c1aaff,#526dff);
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.hero {
+  border-radius: 30px;
+  min-height: 260px;
+  padding: 38px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg,rgba(16,15,42,.92),rgba(20,20,40,.25)),
+    url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85')
+    center/cover;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 480px;
+}
+
+.hero small {
+  color: #c9bbff;
+  font-size: 13px;
+}
+
+.hero h1 {
+  font-size: clamp(32px,5vw,52px);
+  letter-spacing: -2px;
+  margin: 15px 0;
+}
+
+.hero p {
+  color: #ddd8f6;
+  line-height: 1.7;
+}
+
+.primary {
+  background: white;
+  color: #161329;
+  padding: 14px 24px;
+  border-radius: 40px;
+  font-weight: 700;
+  margin-top: 25px;
+  transition: .2s;
+}
+
+.primary:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 30px rgba(190,170,255,.4);
+}
+
+.section {
+  margin-top: 35px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.section-header h2 {
+  font-size: 20px;
+  letter-spacing: -.6px;
+}
+
+.section-header button {
+  background: transparent;
+  color: var(--muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 16px;
+}
+
+.card {
+  border-radius: 22px;
+  padding: 12px;
+  transition: .25s;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.card:hover {
+  background: rgba(255,255,255,.13);
+  transform: translateY(-5px);
+}
+
+.cover {
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 14px;
+  background: #292044;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: .3s;
+}
+
+.card:hover .cover img {
+  transform: scale(1.07);
+}
+
+.card h3 {
+  font-size: 13px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.play-card {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  color: #111;
+  opacity: 0;
+  transition: .2s;
+}
+
+.card:hover .play-card {
+  opacity: 1;
+}
+
+.song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 15px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.song:hover {
+  background: rgba(255,255,255,.08);
+}
+
+.song img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.song-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.song-info h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.song-info p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.song button {
+  background: transparent;
+  color: var(--muted);
+  padding: 8px;
+}
+
+.player {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  max-width: 1600px;
+  margin: auto;
+  border-radius: 25px;
+  padding: 14px 22px;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  align-items: center;
+  gap: 20px;
+  z-index: 99;
+}
+
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.now-playing img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.now-playing h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.now-playing p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.buttons button {
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.buttons .big {
+  background: white;
+  color: #141225;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.progress input {
+  flex: 1;
+  min-width: 0;
+}
+
+input[type=range] {
+  accent-color: #c1afff;
+  cursor: pointer;
+}
+
+.volume {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.volume input {
+  width: 90px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 25px;
+  text-align: center;
+}
+
+@media(max-width:1000px) {
+  .cards {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:650px) {
+  body {
+    padding: 12px;
+    padding-bottom: 120px;
+  }
+
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    min-height: 0;
+    padding: 15px;
+    border-radius: 22px;
+  }
+
+  .logo {
+    margin: 0;
+    font-size: 23px;
+  }
+
+  .premium {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    margin-top: 15px;
+  }
+
+  .nav button {
+    white-space: nowrap;
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 25px;
+    min-height: 220px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .player {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 12px;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    border-radius: 20px;
+  }
+
+  .volume {
+    display: none;
+  }
+
+  .controls {
+    width: auto;
+  }
+
+  .buttons {
+    gap: 12px;
+  }
+
+  .buttons button {
+    font-size: 14px;
+  }
+
+  .buttons .big {
+    width: 38px;
+    height: 38px;
+  }
+
+  .progress {
+    display: none;
+  }
+
+  .now-playing img {
+    width: 42px;
+    height: 42px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar glass">
+  <div class="logo"><span>✦</span> Auralis</div>
+
+  <nav class="nav">
+    <button class="active" onclick="showSection('home',this)">⌂ Home</button>
+    <button onclick="showSection('explore',this)">◈ Explore</button>
+    <button onclick="showSection('library',this)">▤ Library</button>
+    <button onclick="showSection('liked',this)">♡ Liked Songs</button>
+  </nav>
+
+  <div class="premium">
+    <h3>✦ Auralis Premium</h3>
+    <p>Discover your favorite music. Enjoy your own beautiful listening experience.</p>
+    <button class="primary" onclick="alert('Premium coming soon!')">Explore Premium →</button>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <label class="search glass">
+    ⌕
+    <input id="search" placeholder="Search songs, artists, albums..." oninput="searchSongs()">
+  </label>
+  <div class="avatar">A</div>
+</header>
+
+<section class="hero glass" id="hero">
+  <div class="hero-content">
+    <small>YOUR MUSIC, YOUR WORLD</small>
+    <h1>Listen to<br>what you love.</h1>
+    <p>Music makes everything better.<br>Discover your next favorite song.</p>
+    <button class="primary" onclick="playSong(0)">▶ Play Music</button>
+  </div>
+</section>
+
+<section class="section" id="recommendations">
+  <div class="section-header">
+    <h2>✦ Made for You</h2>
+    <button onclick="showSection('explore')">Explore →</button>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Recently Played</h2>
+  </div>
+  <div class="song-list" id="recent"></div>
+</section>
+
+<section class="section" id="library">
+  <div class="section-header">
+    <h2>Your Library</h2>
+  </div>
+  <div class="song-list" id="librarySongs"></div>
+</section>
+
+</main>
+</div>
+
+<div class="player glass">
+  <div class="now-playing">
+    <img id="playerCover" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200">
+    <div style="min-width:0">
+      <h3 id="playerTitle">Choose a song</h3>
+      <p id="playerArtist">Auralis Music</p>
+    </div>
+    <button onclick="toggleLike()" id="likeBtn">♡</button>
+  </div>
+
+  <div class="controls">
+    <div class="buttons">
+      <button onclick="previousSong()">◂</button>
+      <button class="big" id="playBtn" onclick="togglePlay()">▶</button>
+      <button onclick="nextSong()">▸</button>
+    </div>
+
+    <div class="progress">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="seek" min="0" max="100" value="0" oninput="seekSong()">
+      <span id="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="volume">
+    ♫
+    <input type="range" min="0" max="1" step=".01" value=".7" oninput="audio.volume=this.value">
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+  {
+    title:"Night Changes",
+    artist:"One Direction",
+    album:"Midnight Memories",
+    cover:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500",
+    audio:""
+  },
+  {
+    title:"Until I Found You",
+    artist:"Stephen Sanchez",
+    album:"Easy Listening",
+    cover:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500",
+    audio:""
+  },
+  {
+    title:"Another Love",
+    artist:"Tom Odell",
+    album:"Long Nights",
+    cover:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500",
+    audio:""
+  },
+  {
+    title:"Blue",
+    artist:"Yung Kai",
+    album:"Dreamy Days",
+    cover:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=500",
+    audio:""
+  },
+  {
+    title:"Those Eyes",
+    artist:"New West",
+    album:"Soft Feelings",
+    cover:"https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=500",
+    audio:""
+  }
+];
+
+const audio = document.getElementById("audio");
+let current = 0;
+let playing = false;
+let liked = [];
+let recent = [];
+
+function renderCards(list=songs) {
+  document.getElementById("cards").innerHTML = list.map((s,i)=>`
+    <div class="card glass" onclick="playSong(${songs.indexOf(s)})">
+      <div class="cover">
+        <img src="${s.cover}" loading="lazy">
+        <button class="play-card">▶</button>
+      </div>
+      <h3>${s.title}</h3>
+      <p>${s.artist}</p>
+    </div>
+  `).join("");
+}
+
+function renderSongs(list,target) {
+  document.getElementById(target).innerHTML = list.length
+    ? list.map(s=>`
+      <div class="song glass" onclick="playSong(${songs.indexOf(s)})">
+        <img src="${s.cover}">
+        <div class="song-info">
+          <h3>${s.title}</h3>
+          <p>${s.artist}</p>
+        </div>
+        <button>▶</button>
+      </div>
+    `).join("")
+    : `<div class="empty">No songs yet.</div>`;
+}
+
+function playSong(i) {
+  if(i<0 || i>=songs.length) return;
+  current=i;
+  const s=songs[current];
+
+  document.getElementById("playerTitle").textContent=s.title;
+  document.getElementById("playerArtist").textContent=s.artist;
+  document.getElementById("playerCover").src=s.cover;
+
+  if(s.audio) {
+    audio.src=s.audio;
+    audio.play().then(()=>{
+      playing=true;
+      updateButton();
+    }).catch(()=>alert("Audio gagal diputar. Cek URL audio."));
+  } else {
+    playing=false;
+    updateButton();
+    alert("Tambahkan URL audio di data lagu untuk memutar musik.");
+  }
+
+  recent=[s,...recent.filter(x=>x!==s)].slice(0,5);
+  renderSongs(recent,"recent");
+  updateLike();
+}
+
+function togglePlay() {
+  if(!songs[current].audio) {
+    alert("Tambahkan URL audio lagu di bagian songs terlebih dahulu.");
+    return;
+  }
+  if(audio.paused) {
+    audio.play();
+    playing=true;
+  } else {
+    audio.pause();
+    playing=false;
+  }
+  updateButton();
+}
+
+function updateButton() {
+  document.getElementById("playBtn").textContent=playing?"Ⅱ":"▶";
+}
+
+function nextSong() {
+  playSong((current+1)%songs.length);
+}
+
+function previousSong() {
+  playSong((current-1+songs.length)%songs.length);
+}
+
+function toggleLike() {
+  const s=songs[current];
+  liked=liked.includes(s)?liked.filter(x=>x!==s):[...liked,s];
+  renderSongs(liked,"librarySongs");
+  updateLike();
+}
+
+function updateLike() {
+  document.getElementById("likeBtn").textContent=
+    liked.includes(songs[current])?"♥":"♡";
+}
+
+function searchSongs() {
+  const q=document.getElementById("search").value.toLowerCase();
+  const filtered=songs.filter(s=>
+    s.title.toLowerCase().includes(q) ||
+    s.artist.toLowerCase().includes(q) ||
+    s.album.toLowerCase().includes(q)
+  );
+  renderCards(filtered);
+}
+
+function showSection(section,btn) {
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+
+  if(section==="home") {
+    document.getElementById("hero").style.display="";
+    document.getElementById("recommendations").style.display="";
+  } else if(section==="explore") {
+    document.getElementById("hero").style.display="none";
+    document.getElementById("recommendations").style.display="";
+  } else {
+    document.getElementById("hero").style.display="none";
+    document.getElementById("recommendations").style.display="none";
+    if(section==="liked") renderSongs(liked,"librarySongs");
+  }
+  document.getElementById("library").style.display=
+    section==="library"||section==="liked"?"":"none";
+}
+
+function seekSong() {
+  if(audio.duration) audio.currentTime=
+    audio.duration*document.getElementById("seek").value/100;
+}
+
+function formatTime(t) {
+  if(!isFinite(t)) return "0:00";
+  return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+}
+
+audio.addEventListener("timeupdate",()=>{
+  document.getElementById("seek").value=
+    audio.duration?audio.currentTime/audio.duration*100:0;
+  document.getElementById("currentTime").textContent=formatTime(audio.currentTime);
+  document.getElementById("duration").textContent=formatTime(audio.duration);
+});
+
+audio.addEventListener("ended",nextSong);
+
+renderCards();
+renderSongs(songs,"librarySongs");
+</script>
+</body>
+</html>
