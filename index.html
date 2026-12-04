@@ -360,13 +360,13 @@ input[type=range]{accent-color:#c4a5fd;cursor:pointer}
   </div>
 </div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
-
 <script>
+// GANTI DENGAN API KEY YOUTUBE DATA API V3 KAMU
 const YT_API_KEY = "AIzaSyA-m7kHasHIiToWTnmA3llG6oE_R12JTJU";
 
 let ytPlayer = null;
 let isPlayerReady = false;
+let pendingVideoId = null;
 let progressTimer = null;
 
 let tracks = [];
@@ -391,12 +391,13 @@ function timeFormat(sec){
   return Math.floor(sec/60) + ":" + String(Math.floor(sec%60)).padStart(2,"0");
 }
 
-function onYouTubeIframeAPIReady() {
-  ytPlayer = new YT.Player('ytPlayer', {
+// 1. Siapkan callback YouTube Player terlebih dahulu
+window.onYouTubeIframeAPIReady = function() {
+  const playerOptions = {
     height: '100%',
     width: '100%',
     playerVars: {
-      'autoplay': 0,
+      'autoplay': 1,
       'controls': 0,
       'rel': 0,
       'playsinline': 1
@@ -405,11 +406,34 @@ function onYouTubeIframeAPIReady() {
       'onReady': () => {
         isPlayerReady = true;
         ytPlayer.setVolume(75);
+        if (pendingVideoId) {
+          ytPlayer.loadVideoById(pendingVideoId);
+          pendingVideoId = null;
+        }
       },
-      'onStateChange': onPlayerStateChange
+      'onStateChange': onPlayerStateChange,
+      'onError': (e) => {
+        console.error("YouTube Player Error:", e.data);
+        document.getElementById("playBtn").textContent = "▶";
+        alert("Lagu ini dibatasi oleh pemiliknya untuk diputar di luar YouTube (Error " + e.data + "). Silakan pilih lagu lain.");
+      }
     }
-  });
-}
+  };
+
+  if (window.location.protocol.startsWith("http")) {
+    playerOptions.playerVars.origin = window.location.origin;
+  }
+
+  ytPlayer = new YT.Player('ytPlayer', playerOptions);
+};
+
+// 2. Muat skrip YouTube IFrame API secara dinamis
+(function loadYTScript() {
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  const firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+})();
 
 function onPlayerStateChange(event) {
   if (event.data === YT.PlayerState.PLAYING) {
@@ -458,6 +482,12 @@ function renderSongs(list){
 }
 
 async function fetchYouTube(url, sectionTitle, statusText) {
+  if (YT_API_KEY === "MASUKKAN_API_KEY_KAMU") {
+    document.getElementById("results").innerHTML = 
+      '<div class="message">⚠️ Harap masukkan <b>YT_API_KEY</b> kamu di dalam kode JavaScript terlebih dahulu.</div>';
+    return;
+  }
+
   document.getElementById("sectionTitle").textContent = sectionTitle;
   document.getElementById("results").innerHTML = '<div class="message">Memuat lagu...</div>';
 
@@ -512,11 +542,6 @@ function showFavorites() {
 
 function playTrack(i) {
   if (!tracks[i]) return;
-  if (!isPlayerReady) {
-    alert("Pemutar sedang disiapkan, coba klik lagi sebentar.");
-    return;
-  }
-
   current = i;
   const t = tracks[i];
 
@@ -528,6 +553,12 @@ function playTrack(i) {
   const isLiked = favorites.some(f => f.id === t.id);
   document.getElementById("likeBtn").classList.toggle("liked", isLiked);
   document.getElementById("likeBtn").textContent = isLiked ? "♥" : "♡";
+
+  if (!isPlayerReady || !ytPlayer) {
+    pendingVideoId = t.id;
+    document.getElementById("playBtn").textContent = "⏳";
+    return;
+  }
 
   ytPlayer.loadVideoById(t.id);
 }
